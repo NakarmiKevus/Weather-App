@@ -1,0 +1,75 @@
+let apiKey = "1f6ef7dfc503b9c88c4bc87d3f8d01d4";
+
+let baseURL = "https://api.openweathermap.org/data/2.5/weather";
+
+let cityInput = document.querySelector("#cityInput");
+let searchBtn = document.querySelector("#searchBtn");
+let weatherInfo = document.querySelector("#weatherInfo");
+let cityName = document.querySelector("#cityName");
+let temperature = document.querySelector("#temperature");
+let condition = document.querySelector("#condition");
+let humidity = document.querySelector("#humidity");
+let windSpeed = document.querySelector("#windSpeed");
+let errorMsg = document.querySelector("#errorMsg");
+let loading = document.querySelector("#loading");
+
+function showLoading() {
+  errorMsg.classList.add("hidden");
+  weatherInfo.classList.add("hidden");
+  loading.classList.remove("hidden");
+}
+
+function showError(message) {
+  errorMsg.textContent = message;
+  errorMsg.classList.remove("hidden");
+  weatherInfo.classList.add("hidden");
+  loading.classList.add("hidden");
+}
+
+function showWeather(data) {
+  cityName.textContent = `${data.name}, ${data.sys.country}`;
+  temperature.textContent = `${data.main.temp}°C`;
+  condition.textContent = data.weather[0].description;
+  humidity.textContent = `${data.main.humidity}%`;
+  windSpeed.textContent = `${data.wind.speed} m/s`;
+
+  loading.classList.add("hidden");
+  errorMsg.classList.add("hidden");
+  weatherInfo.classList.remove("hidden");
+}
+
+async function getWeather(city) {
+  showLoading();
+
+  try {
+    let response = await fetch(
+      `${baseURL}?q=${city}&appid=${apiKey}&units=metric`,
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch data");
+    }
+
+    let data = await response.json();
+    showWeather(data);
+  } catch (err) {
+    showError(err.message);
+  }
+}
+// fetchWeather("kathmandu");
+
+searchBtn.addEventListener("click", () => {
+  let city = cityInput.value.trim();
+
+  if (city == "") {
+    showError("Empty field!!");
+    return;
+  }
+  getWeather(city);
+});
+
+cityInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") {
+    searchBtn.click();
+  }
+});
